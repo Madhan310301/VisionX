@@ -20,6 +20,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AimInput,
+  AimResult,
   ApiError,
   BrailleCorrectionInput,
   BrailleCorrectionResult,
@@ -193,6 +195,77 @@ export const useProcessBrailleImage = <TError = ErrorType<ApiError>,
         TContext
       > => {
       return useMutation(getProcessBrailleImageMutationOptions(options));
+    }
+
+export const getAimCameraUrl = () => {
+
+
+
+
+  return `/api/braille/aim`
+}
+
+/**
+ * @summary Check a camera frame and say how to move the camera
+ */
+export const aimCamera = async (aimInput: AimInput, options?: RequestInit): Promise<AimResult> => {
+
+  return customFetch<AimResult>(getAimCameraUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      aimInput,)
+  }
+);}
+
+
+
+
+export const getAimCameraMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aimCamera>>, TError,{data: BodyType<AimInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof aimCamera>>, TError,{data: BodyType<AimInput>}, TContext> => {
+
+const mutationKey = ['aimCamera'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof aimCamera>>, {data: BodyType<AimInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  aimCamera(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AimCameraMutationResult = NonNullable<Awaited<ReturnType<typeof aimCamera>>>
+    export type AimCameraMutationBody = BodyType<AimInput>
+    export type AimCameraMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Check a camera frame and say how to move the camera
+ */
+export const useAimCamera = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof aimCamera>>, TError,{data: BodyType<AimInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof aimCamera>>,
+        TError,
+        {data: BodyType<AimInput>},
+        TContext
+      > => {
+      return useMutation(getAimCameraMutationOptions(options));
     }
 
 export const getCorrectBrailleTextUrl = () => {

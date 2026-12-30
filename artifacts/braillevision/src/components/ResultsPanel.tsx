@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { BrailleRegion } from "@workspace/api-client-react";
-import type { useSpeech } from "@/lib/speech";
+import type { Reader, Voice } from "@/lib/voice";
 import { exportText } from "@/lib/export";
 
 export interface Reading {
@@ -32,14 +32,20 @@ export function matchLabel(confidence: number) {
   return { word: "Weak match, please check", tone: "bad" };
 }
 
-interface Props {
-  reading: Reading;
-  speech: ReturnType<typeof useSpeech>;
+/** One spoken sentence that says what to expect before the text itself */
+export function summary(reading: Reading): string {
+  const lines = reading.text.split("\n").filter((l) => l.trim()).length;
+  return [`${matchLabel(reading.confidence).word}. ${lines} ${lines === 1 ? "line" : "lines"}.`, ...reading.warnings].join(" ");
 }
 
-export function ResultsPanel({ reading, speech }: Props) {
+interface Props {
+  reading: Reading;
+  voice: Voice;
+  reader: Reader;
+}
+
+export function ResultsPanel({ reading, voice, reader }: Props) {
   const [copied, setCopied] = useState("");
-  const [problem, setProblem] = useState("");
 
   if (!reading.text) {
     return (
@@ -54,42 +60,18 @@ export function ResultsPanel({ reading, speech }: Props) {
   const copy = async (what: string, value: string) => {
     try {
       await navigator.clipboard.writeText(value);
-      setProblem("");
       setCopied(what);
+      voice.say("Copied.");
       setTimeout(() => setCopied(""), 2000);
     } catch {
-      setProblem("Copying was blocked by the browser. Select the text and copy it by hand.");
+      voice.say("Copying was blocked by the browser.");
     }
   };
 
   const match = matchLabel(reading.confidence);
-  let at = 0;
 
   return (
     <div data-testid="results-panel">
-      <p className="reading" data-testid="text-corrected">
-        {reading.text.split(/(\s+)/).map((word, i) => {
-          const start = at;
-          at += word.length;
-          const spoken = speech.position >= start && speech.position < at && word.trim() !== "";
-          return spoken ? <mark key={i}>{word}</mark> : word;
-        })}
-      </p>
-
-      <div className="row">
-        {speech.supported && (
-          <button type="button" className="btn btn-main" onClick={() => speech.toggle(reading.text)}>
-            {speech.state === "playing" ? "Pause" : speech.state === "paused" ? "Continue" : "Read aloud"}
-          </button>
-        )}
-        {speech.state !== "idle" && <button type="button" className="btn" onClick={speech.stop}>Stop</button>}
-        <button type="button" className="btn" onClick={() => void copy("text", reading.text)}>
-          {copied === "text" ? "Copied" : "Copy text"}
-        </button>
-        <button type="button" className="btn" onClick={() => exportText(reading.text, "braille-reading.txt")}>Save as .txt</button>
-      </div>
-      {problem && <p className="note note-bad" role="alert">{problem}</p>}
-
       <p className="match" data-tone={match.tone}>
         <strong data-testid="text-confidence">{match.word}</strong> ({Math.round(reading.confidence * 100)}%). {kindOf(reading.brailleSystem)}.
       </p>
@@ -97,23 +79,30 @@ export function ResultsPanel({ reading, speech }: Props) {
         <ul className="note">{reading.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
       )}
 
-      {speech.supported && speech.voices.length > 0 && (
-        <details>
-          <summary>Voice settings</summary>
-          <div className="fields">
-            <label>
-              Speed: {speech.rate.toFixed(1)}×
-              <input type="range" min={0.5} max={2} step={0.1} value={speech.rate} onChange={(e) => speech.setRate(Number(e.target.value))} />
-            </label>
-            <label>
-              Voice
-              <select value={speech.voiceName} onChange={(e) => speech.setVoiceName(e.target.value)}>
-                {speech.voices.map((v) => <option key={v.name} value={v.name}>{v.name}</option>)}
-              </select>
-            </label>
-          </div>
-        </details>
+      <div className="reading" data-testid="text-corrected">
+        {reader.lines.map((line, i) => (
+          <p key={i} data-now={i === reader.line}>
+            {i === reader.line && reader.word >= 0
+              ? line.trim().split(/\s+/).map((w, j) => <span key={j}>{j > 0 && " "}{j === reader.word ? <mark>{w}</mark> : w}</span>)
+              : line}
+          </p>
+        ))}
+      </div>
+
+      {voice.supported && (
+        <div className="listen" role="group" aria-label="Listen">
+          <button type="button" className="btn btn-main wide" onClick={reader.toggle}>{reader.playing ? "Stop reading" : "Read aloud"}</button>
+          <button type="button" className="btn" onClick={() => reader.moveLine(-1)}>Previous line</button>
+          <button type="button" className="btn" onClick={() => reader.moveLine(1)}>Next line</button>
+          <button type="button" className="btn" onClick={() => reader.moveWord(-1)}>Previous word</button>
+          <button type="button" className="btn" onClick={() => reader.moveWord(1)}>Next word</button>
+          <button type="button" className="btn wide" onClick={reader.spell}>Spell this word</button>
+        </div>
       )}
+      <div className="row">
+        <button type="button" className="btn" onClick={() => void copy("text", reading.text)}>{copied === "text" ? "Copied" : "Copy text"}</button>
+        <button type="button" className="btn" onClick={() => { exportText(reading.text, "braille-reading.txt"); voice.say("Saved to your downloads."); }}>Save text</button>
+      </div>
 
       {reading.image && reading.regions && (
         <details>
@@ -122,7 +111,7 @@ export function ResultsPanel({ reading, speech }: Props) {
             <div className="seen-photo">
               <img src={reading.image} alt="" />
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img"
-                aria-label={`The photo with a box around each of the ${reading.cellCount} Braille cells found`}>
+                aria-label={`Your photo with a box around each of the ${reading.cellCount} Braille cells found`}>
                 {reading.regions.map((r, i) => (
                   <rect key={i} x={r.x} y={r.y} width={r.width} height={r.height} data-weak={r.confidence < 0.6} />
                 ))}
@@ -134,7 +123,6 @@ export function ResultsPanel({ reading, speech }: Props) {
             <div><dt>Dots found</dt><dd>{reading.dotCount}</dd></div>
             <div><dt>Cells read</dt><dd>{reading.cellCount}</dd></div>
             <div><dt>Lines</dt><dd>{reading.lineCount}</dd></div>
-            <div><dt>Page tilt</dt><dd>{Math.abs(reading.tiltDegrees ?? 0).toFixed(1)}°</dd></div>
             <div><dt>Time taken</dt><dd>{((reading.processingMs ?? 0) / 1000).toFixed(1)} s</dd></div>
             <div><dt>Text clean-up</dt><dd>{reading.cleanedBy}</dd></div>
           </dl>
@@ -148,7 +136,6 @@ export function ResultsPanel({ reading, speech }: Props) {
           )}
         </details>
       )}
-      <p className="sr-only" role="status">{copied ? "Copied" : ""}</p>
     </div>
   );
 }
@@ -156,9 +143,9 @@ export function ResultsPanel({ reading, speech }: Props) {
 export function Tips() {
   return (
     <ul className="tips">
-      <li>Hold the camera straight above the page and fill the frame.</li>
-      <li>For raised dots, put a lamp to one side so each dot casts a shadow.</li>
-      <li>Keep the photo sharp. A few lines at a time work better than a whole page.</li>
+      <li>Put the page on a dark, flat table.</li>
+      <li>Hold the phone about 30 centimetres above it, level with the page.</li>
+      <li>For raised dots, have a lamp or window to one side, not directly above.</li>
     </ul>
   );
 }

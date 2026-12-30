@@ -58,6 +58,19 @@ export const ProcessBrailleImageResponse = zod.object({
 
 
 /**
+ * @summary Check a camera frame and say how to move the camera
+ */
+export const AimCameraBody = zod.object({
+  "imageBase64": zod.string().describe('Base64-encoded camera frame')
+})
+
+export const AimCameraResponse = zod.object({
+  "advice": zod.enum(['none', 'closer', 'back', 'left', 'right', 'up', 'down', 'dark', 'blurry', 'ready']).describe('How to move the camera so that the Braille can be read'),
+  "cellCount": zod.number()
+})
+
+
+/**
  * @summary Correct raw decoded Braille text using system-aware rules
  */
 export const CorrectBrailleTextBody = zod.object({

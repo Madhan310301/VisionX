@@ -56,6 +56,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
 
+  /braille/aim:
+    post:
+      operationId: aimCamera
+      tags: [braille]
+      summary: Check a camera frame and say how to move the camera
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AimInput"
+      responses:
+        "200":
+          description: What the frame shows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AimResult"
+
   /braille/correct:
     post:
       operationId: correctBrailleText
@@ -253,6 +272,25 @@ components:
         mode:
           type: string
           enum: [camera, upload, video]
+
+    AimInput:
+      type: object
+      required: [imageBase64]
+      properties:
+        imageBase64:
+          type: string
+          description: Base64-encoded camera frame
+
+    AimResult:
+      type: object
+      required: [advice, cellCount]
+      properties:
+        advice:
+          type: string
+          enum: [none, closer, back, left, right, up, down, dark, blurry, ready]
+          description: How to move the camera so that the Braille can be read
+        cellCount:
+          type: integer
 
     BrailleRegion:
       type: object

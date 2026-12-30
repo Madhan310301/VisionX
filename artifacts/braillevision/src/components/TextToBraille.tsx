@@ -24,7 +24,7 @@ export function TextToBraille() {
   return (
     <div>
       <label className="stack">
-        Your text
+        Text to turn into Braille
         <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="Good morning" />
       </label>
 

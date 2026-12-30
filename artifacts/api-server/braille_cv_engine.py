@@ -1,7 +1,10 @@
 """
-Reads printed or embossed six-dot Braille from an image.
+Reads handwritten, raised or printed six-dot Braille from an image.
 
-    image -> find round dots -> straighten -> fit the Braille grid -> cells -> text
+A small neural network (braille_net.py) finds the cells in photographs. The rest
+of this file is a second reader that needs no training: it finds round dots,
+straightens the page and fits the Braille grid. It is used for clean print, and
+when the network finds nothing.
 
 Braille has a fixed geometry: three rows and two columns of evenly spaced dots,
 with cells repeating at a constant pitch (about 2.4 times the dot spacing). The
@@ -18,6 +21,7 @@ import math
 import cv2
 import numpy as np
 
+import braille_net
 from ueb_decoder import UNKNOWN, decode_lines, to_unicode
 
 MAX_SIDE = 2400           # larger photos are scaled down before processing
@@ -564,6 +568,138 @@ def _choose_grade(lines, scan_mode):
     return not any(piece in text for piece in _ALWAYS_CONTRACTED)
 
 
+# ─── 4. Two ways to read a page ──────────────────────────────────────────────
+# Both return a page: {"lines": [[cell or None, ...], ...], "dots", "strength",
+# "tilt"}. None is a blank cell. Corners and dots are in photo pixels.
+
+def _page_from_grid(img):
+    """Measure the grid. Exact on clean print, but needs regular, flat dots."""
+    height, width = img.shape[:2]
+    scale = min(1.0, MAX_SIDE / max(height, width))
+    if max(height, width) < 700:
+        scale = min(3.0, 1000 / max(height, width))
+    work = img if scale == 1.0 else cv2.resize(
+        img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC)
+    grid = read_grid(cv2.cvtColor(work, cv2.COLOR_BGR2GRAY))
+    if grid is None or grid["score"] < MIN_FIT or _plausible(grid) < 0.3:
+        return None
+    count = len(grid["used"]) + len(grid.get("extra", []))
+    # A handful of tiny specks can line up by chance, for example in small print
+    if count < MIN_DOTS or (count < 12 and grid["radius"] < 0.015 * min(work.shape[:2])):
+        return None
+
+    spacing = grid["spacing"]
+    pad = 0.55 * spacing
+    lines = []
+    for found, line in zip(grid["cells"], grid["lines"]):
+        top = min(grid["points"][i][1] - row * spacing for i, row, _ in line)
+        cells = []
+        for number in range(min(found), max(found) + 1):
+            entry = found.get(number)
+            if entry is None:
+                cells.append(None)
+                continue
+            left = entry["columns"].get(0, entry["columns"].get(1, 0) - spacing)
+            cells.append({"mask": entry["mask"], "quality": float(np.mean(entry["quality"])), "corners": _in_photo(grid, [
+                (left - pad, top - pad), (left + spacing + pad, top - pad),
+                (left + spacing + pad, top + 2 * spacing + pad), (left - pad, top + 2 * spacing + pad)]) / scale})
+        lines.append(cells)
+    places = np.vstack([_in_photo(grid, grid["points"]), np.array(grid.get("extra", [])).reshape(-1, 2)]) / scale
+    strength = float(np.mean([c["quality"] for l in lines for c in l if c])) * grid["score"] ** 0.5
+    if count < 8:
+        strength = min(strength, 0.79)
+    return {"lines": lines, "dots": places, "radius": grid["radius"] / scale, "strength": strength, "tilt": grid["angle"]}
+
+
+def _turn_back(points, turns, width, height):
+    """Undo the quarter turns made to bring a page upright. Width and height are
+    those of the photo as it was taken."""
+    points = np.asarray(points, float).reshape(-1, 2)
+    if turns >= 2:
+        w, h = (width, height) if turns == 2 else (height, width)
+        points = np.array([w, h]) - points
+    if turns % 2:
+        points = np.column_stack([width - points[:, 1], points[:, 0]])
+    return points
+
+
+def _page_from_net(img):
+    """Find each cell on its own. Copes with handwriting, shadows and bent paper."""
+    if not braille_net.available():
+        return None
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    cells, pitch, turns = braille_net.find_page(gray)
+    if len(cells) < 2:
+        return None
+    pitch = pitch or 40.0
+    height, width = gray.shape
+
+    def to_photo(points):
+        return _turn_back(points, turns, width, height)
+
+    d = pitch / 2.4                    # distance between dots
+    half_w, half_h = 1.02 * d, 1.5 * d
+    lines, dots = [], []
+    for track in braille_net.lines_of(cells, pitch):
+        out = []
+        for index, blanks in track:
+            x, y, mask, certainty, margin = cells[index]
+            out += [None] * blanks
+            out.append({"mask": int(mask), "quality": float(certainty * (0.4 + 0.6 * margin)), "corners": to_photo([
+                (x - half_w, y - half_h), (x + half_w, y - half_h), (x + half_w, y + half_h), (x - half_w, y + half_h)])})
+            dots += [(x + (n // 3 - 0.5) * d, y + (n % 3 - 1) * d) for n in range(6) if int(mask) >> n & 1]
+        lines.append(out)
+    certainty = float(np.mean(cells[:, 3] * (0.4 + 0.6 * cells[:, 4])))
+    if len(cells) < 12 and certainty < 0.6:
+        return None                     # a few faint shapes, not a page of Braille
+    # Raw certainty against the share of cells that were right on test pages
+    strength = float(np.interp(certainty, [0.40, 0.50, 0.65, 0.75, 0.82, 0.92], [0.5, 0.70, 0.80, 0.88, 0.94, 0.98]))
+    return {"lines": lines, "dots": to_photo(dots), "radius": 0.3 * d, "strength": strength, "tilt": 0.0, "turns": turns}
+
+
+def _looks_printed(img, page):
+    """True when dots are flat ink: every raised position is clearly darker (or
+    clearly lighter) than every empty one. Dents in paper are a mix of both."""
+    gray = cv2.GaussianBlur(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (0, 0), max(0.8, page["radius"] * 0.4)).astype(np.float32)
+    wide = max(9, int(page["radius"] * 25)) | 1
+    level = gray - cv2.blur(gray, (wide, wide))
+    height, width = gray.shape
+    on, off = [], []
+    for cell in (c for line in page["lines"] for c in line if c):
+        a, b, c, d = cell["corners"]
+        for n in range(6):
+            u, v = 0.255 + 0.49 * (n // 3), 0.167 + 0.333 * (n % 3)
+            x, y = (a * (1 - u) + b * u) * (1 - v) + (d * (1 - u) + c * u) * v
+            if 0 <= x < width and 0 <= y < height:
+                (on if cell["mask"] >> n & 1 else off).append(level[int(y), int(x)])
+    if len(on) < 5 or len(off) < 5:
+        return True
+    gap = abs(float(np.median(on)) - float(np.median(off)))
+    return gap > 25 and gap > 5 * float(np.median(np.abs(np.array(off) - np.median(off)))) and \
+        gap > 3 * float(np.median(np.abs(np.array(on) - np.median(on))))
+
+
+def _choose_page(img):
+    """The network reads photographs; the grid reader is exact on clean print."""
+    page = _page_from_net(img)
+    if page is not None and page["strength"] >= MIN_CONFIDENCE and not _looks_printed(img, page):
+        return page
+    turns = page["turns"] if page else 0
+    grid = _page_from_grid(np.rot90(img, turns).copy() if turns else img)
+    if grid and turns:
+        height, width = img.shape[:2]
+        grid["dots"] = _turn_back(grid["dots"], turns, width, height)
+        for cell in (c for line in grid["lines"] for c in line if c):
+            cell["corners"] = _turn_back(cell["corners"], turns, width, height)
+        grid["turns"] = turns
+    if grid is None or grid["strength"] < MIN_CONFIDENCE:
+        return page
+    if page is None or page["strength"] < MIN_CONFIDENCE:
+        return grid
+    count = [sum(1 for line in p["lines"] for c in line if c) for p in (page, grid)]
+    return grid if grid["strength"] > 0.9 and count[1] >= 0.95 * count[0] else page
+
+
 # ─── 4. Pictures for the "what the app saw" view ─────────────────────────────
 def _png(img):
     _, data = cv2.imencode(".png", img)
@@ -590,86 +726,53 @@ def _empty(warning, scan_mode, dots=0):
     }
 
 
-# ─── Entry point ─────────────────────────────────────────────────────────────
+# ─── Entry points ────────────────────────────────────────────────────────────
+def _open(base64_img):
+    try:
+        return cv2.imdecode(np.frombuffer(base64.b64decode(base64_img), np.uint8), cv2.IMREAD_COLOR)
+    except Exception:
+        return None
+
+
 def execute_braille_cv_pipeline(base64_img, scan_mode="auto"):
     """scan_mode: "auto", "grade1" (uncontracted) or "grade2" (contracted)."""
-    try:
-        img = cv2.imdecode(np.frombuffer(base64.b64decode(base64_img), np.uint8), cv2.IMREAD_COLOR)
-    except Exception:
-        img = None
+    img = _open(base64_img)
     if img is None:
         return {"error": "This file could not be opened as an image."}
-
     height, width = img.shape[:2]
-    scale = min(1.0, MAX_SIDE / max(height, width))
-    if max(height, width) < 700:
-        scale = min(3.0, 1000 / max(height, width))
-    work = img if scale == 1.0 else cv2.resize(
-        img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC)
-
-    grid = read_grid(cv2.cvtColor(work, cv2.COLOR_BGR2GRAY))
-    if grid is None or grid["score"] < MIN_FIT or _plausible(grid) < 0.3:
+    page = _choose_page(img)
+    if page is None:
         return _empty("No Braille found. Try a closer, sharper photo with light coming from one side.", scan_mode)
+    if page["strength"] < MIN_CONFIDENCE:
+        return _empty("Something like Braille was found, but it was not clear enough to read. "
+                      "Take the photo from straight above, closer, with light from one side.", scan_mode, len(page["dots"]))
 
-    spacing, pitch, angle = grid["spacing"], grid["pitch"], grid["angle"]
-
-    def to_image(points):
-        return _in_photo(grid, points) / scale
-
-    # Lay the cells out on their lines, keeping blank cells between words
-    lines, layout = [], []
-    for found, line in zip(grid["cells"], grid["lines"]):
-        first, last = min(found), max(found)
-        masks, info = [], []
-        for number in range(first, last + 1):
-            entry = found.get(number)
-            masks.append(entry["mask"] if entry else 0)
-            info.append(entry)
-        top = min(grid["points"][i][1] - row * spacing for i, row, _ in line)
-        lines.append(masks)
-        layout.append((info, top))
-
-    contracted = _choose_grade(lines, scan_mode)
-    decoded = decode_lines(lines, contracted)
-
-    cells, scores, text_lines = [], [], []
-    uses_contractions = False
-    unknown = 0
-    for (text, labels, used, missing), masks, (info, top) in zip(decoded, lines, layout):
+    masks = [[c["mask"] if c else 0 for c in line] for line in page["lines"]]
+    contracted = _choose_grade(masks, scan_mode)
+    text_lines, cells, unknown, uses_contractions = [], [], 0, False
+    for (text, labels, used, missing), line in zip(decode_lines(masks, contracted), page["lines"]):
         text_lines.append(text)
         uses_contractions |= used
         unknown += missing
-        for mask, label, entry in zip(masks, labels, info):
-            if entry is None:
-                continue
-            quality = float(np.mean(entry["quality"]))
-            if label == UNKNOWN:
-                quality *= 0.3
-            scores.append(quality)
-            left = entry["columns"].get(0, entry["columns"].get(1, 0) - spacing)
-            pad = 0.55 * spacing
-            corners = to_image([
-                (left - pad, top - pad), (left + spacing + pad, top - pad),
-                (left + spacing + pad, top + 2 * spacing + pad), (left - pad, top + 2 * spacing + pad)])
-            cells.append({"mask": mask, "label": label, "quality": quality,
-                          "count": len(entry["dots"]), "corners": corners})
+        cells += [{**c, "label": label} for c, label in zip(line, labels) if c]
 
-    dots = []
-    placed = to_image(grid["points"])
-    for (x, y), i in zip(placed, grid["used"]):
-        dots.append({"x": float(x), "y": float(y), "radius": float(grid["blobs"][i, 2] / scale), "confidence": 1.0})
+    confidence = page["strength"] * (1 - unknown / len(cells)) ** 2
+    if unknown > 0.35 * len(cells) and len(cells) >= 6:
+        return _empty("Braille was found, but it does not read as English. "
+                      "This app reads English Braille only.", scan_mode, len(page["dots"]))
 
-    for x, y in grid.get("extra", []):
-        dots.append({"x": float(x / scale), "y": float(y / scale), "radius": float(grid["radius"] / scale), "confidence": 0.8})
-
-    confidence = float(np.mean(scores)) * grid["score"] ** 0.5 if scores else 0.0
     warnings = []
     if unknown:
-        warnings.append(f"{unknown} cell{'s' if unknown > 1 else ''} could not be read and {'are' if unknown > 1 else 'is'} shown as {UNKNOWN}.")
-    if len(dots) < 8:
+        many = unknown > 1
+        warnings.append(f"{unknown} {'cells' if many else 'cell'} could not be read and {'are' if many else 'is'} shown as {UNKNOWN}.")
+    if len(page["dots"]) < 8:
         warnings.append("Only a few dots were found, so the reading is less certain.")
     elif confidence < 0.85:
-        warnings.append("The dots do not line up well, so check this text against the page.")
+        warnings.append("Some of the dots were hard to see, so there may be mistakes.")
+    if page.get("turns") == 2:
+        warnings.append("The page was upside down and has been turned.")
+    elif page.get("turns"):
+        warnings.append("The page was sideways and has been turned.")
 
     regions = []
     for c in cells:
@@ -680,26 +783,17 @@ def execute_braille_cv_pipeline(base64_img, scan_mode="auto"):
             "width": float((x1 - x0) / width * 100), "height": float((y1 - y0) / height * 100),
             "confidence": c["quality"], "label": c["label"],
         })
-
-    if len(dots) < 12 and grid["radius"] < 0.015 * min(work.shape[:2]):
-        # A handful of tiny specks can line up by chance, for example in small print
-        return _empty("No Braille found. If there is some, take the photo from closer.", scan_mode, len(dots))
-    if len(dots) < 8:
-        confidence = min(confidence, 0.79)
-    if len(dots) < MIN_DOTS or confidence < MIN_CONFIDENCE:
-        return _empty("Some dots were found, but they do not line up like Braille. "
-                      "Take the photo from straight above and fill the frame with the page.", scan_mode, len(dots))
-
+    dots = [{"x": float(x), "y": float(y), "radius": float(page["radius"]), "confidence": 1.0} for x, y in page["dots"]]
     debug_image, dot_image = _draw(img, dots, cells)
     return {
         "rawText": "\n".join(text_lines),
-        "brailleUnicode": "\n".join(to_unicode(m) for m in lines),
+        "brailleUnicode": "\n".join(to_unicode(m) for m in masks),
         "confidence": confidence,
-        "lineCount": len(lines),
+        "lineCount": len(masks),
         "cellCount": len(cells),
         "dotCount": len(dots),
         "unknownCount": unknown,
-        "tiltDegrees": round(angle, 1),
+        "tiltDegrees": round(page["tilt"], 1),
         "regions": regions,
         "warnings": warnings,
         "brailleSystem": "ueb_grade2" if uses_contractions else "ueb_grade1",
@@ -710,6 +804,44 @@ def execute_braille_cv_pipeline(base64_img, scan_mode="auto"):
         "debugDots": dots,
         "cellDebug": [{
             "bbox": [r["x"], r["y"], r["width"], r["height"]], "binary": c["mask"],
-            "confidence": c["quality"], "dotsDetected": c["count"],
+            "confidence": c["quality"], "dotsDetected": bin(c["mask"]).count("1"),
         } for r, c in zip(regions, cells)],
     }
+
+
+def aim_camera(base64_img):
+    """Advice for someone who cannot see the camera picture."""
+    img = _open(base64_img)
+    if img is None:
+        return {"error": "This file could not be opened as an image."}
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    if float(np.percentile(gray, 99)) < 25:
+        return {"advice": "dark", "cellCount": 0}
+    if not braille_net.available():
+        return {"advice": "none", "cellCount": 0}
+    cells, pitch = braille_net.find_cells(gray, quick=True)
+    count = len(cells)
+    if count < 3 or pitch is None:
+        return {"advice": "none", "cellCount": count}
+    height, width = gray.shape
+    x, y = cells[:, 0], cells[:, 1]
+    if pitch < 0.0135 * width:
+        return {"advice": "closer", "cellCount": count}
+
+    # Cells that touch an edge mean that the text carries on outside the picture
+    needed = max(1, round(0.04 * count))
+    left = np.sum(x < 0.9 * pitch) >= needed
+    right = np.sum(x > width - 0.9 * pitch) >= needed
+    top = np.sum(y < 1.1 * pitch) >= max(2, needed)
+    bottom = np.sum(y > height - 1.1 * pitch) >= max(2, needed)
+    if (left and right) or (top and bottom):
+        advice = "back"
+    elif left or right:
+        advice = "left" if left else "right"
+    elif top or bottom:
+        advice = "up" if top else "down"
+    elif float(np.mean(cells[:, 3] * cells[:, 4])) < 0.6:
+        advice = "blurry"
+    else:
+        advice = "ready"
+    return {"advice": advice, "cellCount": count}

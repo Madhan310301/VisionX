@@ -6,6 +6,9 @@
  * OpenAPI spec version: 0.2.0
  */
 
+export * from './aimInput';
+export * from './aimResult';
+export * from './aimResultAdvice';
 export * from './apiError';
 export * from './brailleCorrectionInput';
 export * from './brailleCorrectionResult';

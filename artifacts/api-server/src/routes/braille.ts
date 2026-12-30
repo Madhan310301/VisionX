@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { BrailleRuleCorrector } from "../corrections/brailleRuleCorrector";
 import { geminiModel, hasGemini } from "../lib/gemini";
 import {
+  AimCameraBody,
   ProcessBrailleImageBody,
   CorrectBrailleTextBody,
 } from "@workspace/api-zod";
@@ -73,6 +74,28 @@ router.post("/braille/process", async (req, res): Promise<void> => {
     debugDots: result.debugDots ?? [],
     cellDebug: result.cellDebug ?? [],
   });
+});
+
+// ─── Camera guidance ─────────────────────────────────────────────────────────
+router.post("/braille/aim", async (req, res): Promise<void> => {
+  const parsed = AimCameraBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const response = await fetch(`${READER_URL}/api/cv/aim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(parsed.data),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new Error(`Reader returned ${response.status}`);
+    res.json(await response.json());
+  } catch (err) {
+    req.log.warn({ err }, "Camera guidance failed");
+    res.status(503).json({ error: "Camera guidance is not available right now." });
+  }
 });
 
 // ─── Tidying the text ────────────────────────────────────────────────────────

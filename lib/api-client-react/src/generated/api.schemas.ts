@@ -62,6 +62,36 @@ export interface BrailleProcessInput {
   mode?: BrailleProcessInputMode;
 }
 
+export interface AimInput {
+  /** Base64-encoded camera frame */
+  imageBase64: string;
+}
+
+/**
+ * How to move the camera so that the Braille can be read
+ */
+export type AimResultAdvice = typeof AimResultAdvice[keyof typeof AimResultAdvice];
+
+
+export const AimResultAdvice = {
+  none: 'none',
+  closer: 'closer',
+  back: 'back',
+  left: 'left',
+  right: 'right',
+  up: 'up',
+  down: 'down',
+  dark: 'dark',
+  blurry: 'blurry',
+  ready: 'ready',
+} as const;
+
+export interface AimResult {
+  /** How to move the camera so that the Braille can be read */
+  advice: AimResultAdvice;
+  cellCount: number;
+}
+
 export interface BrailleRegion {
   x: number;
   y: number;

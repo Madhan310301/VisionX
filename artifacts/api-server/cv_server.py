@@ -5,7 +5,7 @@ from typing import Optional
 import re
 import traceback
 
-from braille_cv_engine import execute_braille_cv_pipeline
+from braille_cv_engine import aim_camera, execute_braille_cv_pipeline
 
 app = FastAPI(
     title="VisionX Braille reader",
@@ -46,6 +46,23 @@ def process_braille(payload: BrailleProcessRequest):
     except Exception:
         traceback.print_exc()
         raise HTTPException(status_code=500, detail="The Braille reader could not process this image.")
+
+class AimRequest(BaseModel):
+    imageBase64: str
+
+
+@app.post("/api/cv/aim")
+def aim(payload: AimRequest):
+    """Says how to move the camera so that the Braille can be read."""
+    try:
+        result = aim_camera(re.sub(r"\s+", "", payload.imageBase64.split(",", 1)[-1]))
+    except Exception:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail="The camera picture could not be checked.")
+    if "error" in result:
+        raise HTTPException(status_code=400, detail=result["error"])
+    return result
+
 
 if __name__ == "__main__":
     # Start the server on port 8000

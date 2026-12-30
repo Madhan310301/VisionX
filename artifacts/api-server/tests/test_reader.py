@@ -20,7 +20,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from braille_cv_engine import execute_braille_cv_pipeline  # noqa: E402
+from braille_cv_engine import aim_camera, execute_braille_cv_pipeline  # noqa: E402
 from ueb_decoder import decode_line  # noqa: E402
 
 with open(os.path.join(HERE, "ueb_sentences.json"), encoding="utf-8") as f:
@@ -111,6 +111,35 @@ class Reader(unittest.TestCase):
                 result = read(img)
                 self.assertEqual(result["rawText"], "")
                 self.assertTrue(result["warnings"])
+
+    def test_page_held_the_wrong_way_up(self):
+        rows = SENTENCES[:4]
+        page = draw_page([cells(r["grade1"]) for r in rows])
+        for turns in (1, 2, 3):
+            with self.subTest(quarter_turns=turns):
+                result = read(np.rot90(page, turns).copy())
+                self.assertEqual(plain_quotes(result["rawText"]).split("\n"), [r["text"] for r in rows])
+
+    def test_a_result_never_comes_from_the_photo_before(self):
+        first = draw_page([cells(SENTENCES[0]["grade1"])])
+        second = draw_page([cells(SENTENCES[1]["grade1"])], spacing=21)
+        for img, row in ((first, 0), (second, 1), (first, 0)):
+            self.assertEqual(read(img)["rawText"], SENTENCES[row]["text"])
+
+    def test_camera_guidance(self):
+        page = draw_page([cells(r["grade2"]) for r in SENTENCES[:4]])
+        h, w = page.shape[:2]
+        table = np.full((h + 800, w + 800, 3), 60, np.uint8)
+        table[400:400 + h, 400:400 + w] = page
+
+        def advice(img):
+            return aim_camera(base64.b64encode(cv2.imencode(".png", img)[1]).decode())["advice"]
+
+        self.assertEqual(advice(table[300:500 + h, 300:500 + w]), "ready")
+        self.assertEqual(advice(table[300:500 + h, 400 + w // 2:800 + w]), "left")
+        self.assertEqual(advice(table[300:500 + h, 200:400 + w // 2]), "right")
+        self.assertEqual(advice(np.full((600, 800, 3), 60, np.uint8)), "none")
+        self.assertEqual(advice(np.zeros((600, 800, 3), np.uint8)), "dark")
 
     def test_bad_file(self):
         self.assertIn("error", execute_braille_cv_pipeline("bm90IGFuIGltYWdl"))

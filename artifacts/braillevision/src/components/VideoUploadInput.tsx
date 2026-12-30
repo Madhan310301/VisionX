@@ -1,22 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 
 interface Props {
+  file: File;
   onCapture: (dataUrl: string, mimeType: string) => void;
-  disabled?: boolean;
+  onClose: () => void;
 }
 
-/** Lets the person pause a video on a sharp frame and read that frame. */
-export function VideoUploadInput({ onCapture, disabled }: Props) {
+/** Pause a video where the Braille is sharp, then read that frame. */
+export function VideoUploadInput({ file, onCapture, onClose }: Props) {
   const [url, setUrl] = useState("");
   const [problem, setProblem] = useState("");
   const video = useRef<HTMLVideoElement>(null);
-  const picker = useRef<HTMLInputElement>(null);
 
-  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  useEffect(() => {
+    const next = URL.createObjectURL(file);
+    setUrl(next);
+    setProblem("");
+    return () => URL.revokeObjectURL(next);
+  }, [file]);
 
   const readFrame = () => {
     const v = video.current;
-    if (!v || !v.videoWidth) {
+    if (!v?.videoWidth) {
       setProblem("The video has not loaded yet. Wait a moment and try again.");
       return;
     }
@@ -25,44 +30,20 @@ export function VideoUploadInput({ onCapture, disabled }: Props) {
     canvas.width = v.videoWidth;
     canvas.height = v.videoHeight;
     canvas.getContext("2d")?.drawImage(v, 0, 0);
-    setProblem("");
     onCapture(canvas.toDataURL("image/jpeg", 0.95), "image/jpeg");
   };
 
   return (
-    <div className="drop">
-      <input
-        ref={picker}
-        type="file"
-        accept="video/mp4,video/webm,video/quicktime"
-        hidden
-        data-testid="input-video-upload"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) {
-            setProblem("");
-            setUrl(URL.createObjectURL(file));
-          }
-        }}
-      />
-      {url ? (
-        <>
-          <video ref={video} src={url} controls muted playsInline className="preview"
-            onError={() => setProblem("This video format cannot be played here. Try an MP4 file.")} />
-          <div className="row">
-            <button type="button" className="btn btn-main grow" onClick={readFrame} disabled={disabled}>
-              {disabled ? "Reading…" : "Read this frame"}
-            </button>
-            <button type="button" className="btn" onClick={() => picker.current?.click()} disabled={disabled}>Change video</button>
-          </div>
-        </>
-      ) : (
-        <div className="drop-empty">
-          <p>Choose a video, then pause it where the Braille is sharp.</p>
-          <button type="button" className="btn btn-main" onClick={() => picker.current?.click()} disabled={disabled}>Choose a video</button>
-        </div>
+    <div className="stage">
+      {url && (
+        <video ref={video} src={url} controls muted playsInline className="preview" aria-label={`Video: ${file.name}`}
+          onError={() => setProblem("This video cannot be played here. Try an MP4 file.")} />
       )}
       {problem && <p className="note note-bad" role="alert">{problem}</p>}
+      <div className="row">
+        <button type="button" className="btn btn-main grow" onClick={readFrame}>Read this frame</button>
+        <button type="button" className="btn" onClick={onClose}>Close video</button>
+      </div>
     </div>
   );
 }
