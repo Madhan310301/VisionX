@@ -3,7 +3,7 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.2.0
-  description: BrailleVision API specification
+  description: VisionX API specification
 servers:
   - url: /api
     description: Base API path
@@ -246,6 +246,10 @@ components:
         mimeType:
           type: string
           description: MIME type (image/jpeg, image/png, etc.)
+        scanMode:
+          type: string
+          enum: [auto, grade1, grade2]
+          description: Which kind of English Braille to expect
         mode:
           type: string
           enum: [camera, upload, video]
@@ -298,6 +302,21 @@ components:
             $ref: "#/components/schemas/BrailleDot"
         lineCount:
           type: integer
+        cellCount:
+          type: integer
+          description: Number of Braille cells read
+        dotCount:
+          type: integer
+          description: Number of raised or printed dots found
+        unknownCount:
+          type: integer
+          description: Cells that have no meaning in their position
+        tiltDegrees:
+          type: number
+          description: How far the page was rotated before reading
+        brailleUnicode:
+          type: string
+          description: The cells as Unicode Braille characters
         processingMs:
           type: integer
         warnings:
@@ -338,6 +357,9 @@ components:
           type: string
         changesApplied:
           type: integer
+        llmEngine:
+          type: string
+          description: Which clean-up step produced the text
 
     TtsInput:
       type: object

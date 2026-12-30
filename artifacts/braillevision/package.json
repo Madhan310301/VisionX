@@ -73,6 +73,7 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
     "react-dropzone": "^15.0.0"
   }
 }

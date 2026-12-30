@@ -207,6 +207,9 @@ importers:
 
   artifacts/braillevision:
     dependencies:
+      '@fontsource/atkinson-hyperlegible':
+        specifier: ^6.0.0
+        version: 6.0.0
       react-dropzone:
         specifier: ^15.0.0
         version: 15.0.0(react@19.1.0)
@@ -784,6 +787,9 @@ packages:
 
   '@floating-ui/utils@0.2.11':
     resolution: {integrity: sha512-RiB/yIh78pcIxl6lLMG0CgBXAZ2Y0eVHqMPYugu+9U0AeT6YBeiJpf7lbdJNIugFP5SIjwNRgo4DhR1Qxi26Gg==}
+
+  '@fontsource/atkinson-hyperlegible@6.0.0':
+    resolution: {integrity: sha512-50jlNlsmF3ty63hiY88tL/ECFBXuPYOSxZQEOxOP6nZpGqF9F+yFCPzaetFqyApQzczAkS5p0UDPuYVTOgUWhg==}
 
   '@gerrit0/mini-shiki@3.23.0':
     resolution: {integrity: sha512-bEMORlG0cqdjVyCEuU0cDQbORWX+kYCeo0kV1lbxF5bt4r7SID2l9bqsxJEM0zndaxpOUT7riCyIVEuqq/Ynxg==}
@@ -3503,6 +3509,8 @@ snapshots:
       react-dom: 19.1.0(react@19.1.0)
 
   '@floating-ui/utils@0.2.11': {}
+
+  '@fontsource/atkinson-hyperlegible@6.0.0': {}
 
   '@gerrit0/mini-shiki@3.23.0':
     dependencies:

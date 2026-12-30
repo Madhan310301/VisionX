@@ -4,13 +4,13 @@ import * as schema from "./schema";
 
 const { Pool } = pg;
 
-if (!process.env.DATABASE_URL) {
-  throw new Error(
-    "DATABASE_URL must be set. Did you forget to provision a database?",
-  );
-}
+/** Without a DATABASE_URL the API keeps scan history in memory instead. */
+export const isDatabaseConfigured = Boolean(process.env.DATABASE_URL);
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export const pool = new Pool({
+  connectionString: process.env.DATABASE_URL ?? "postgres://127.0.0.1:1/not-configured",
+  connectionTimeoutMillis: 5000,
+});
 export const db = drizzle(pool, { schema });
 
 export * from "./schema";

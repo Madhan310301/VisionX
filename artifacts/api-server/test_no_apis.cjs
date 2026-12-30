@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * NeuroDot: Zero-API Verification Suite
+ * VisionX: checks without any API keys
  * Run this to prove the system works completely offline and without paid cloud APIs.
  */
 
@@ -38,8 +38,8 @@ async function testHealthEndpoint() {
           test("Health endpoint responds 200 OK", () => {
             assert.strictEqual(res.statusCode, 200);
             assert.strictEqual(json.status, "ok");
-            assert.strictEqual(json.features.cvProcessing, "✅ Local OpenCV");
-            assert.strictEqual(json.features.corrections, "✅ Rule-based (100% offline)");
+            assert.strictEqual(json.features.reading, "Local image reader (Python and OpenCV)");
+            assert.strictEqual(json.features.textCleanup, "Local rules only");
           });
         } catch (e) {
           test("Health endpoint parse failed", () => {
@@ -52,7 +52,7 @@ async function testHealthEndpoint() {
 
     req.on("error", (err) => {
       log("✗ Health check failed — API Gateway not running on port 5000");
-      log("  Please start the services first with: pnpm -r --parallel dev");
+      log("  Please start the services first with: pnpm --filter @workspace/api-server start");
       process.exit(1);
     });
   });
@@ -135,7 +135,7 @@ async function testOfflineCapability() {
 }
 
 async function runAllTests() {
-  log("🧪 NeuroDot: Zero-API Verification Suite");
+  log("🧪 VisionX: checks without any API keys");
   log("=========================================\n");
 
   await testHealthEndpoint();
@@ -150,7 +150,7 @@ async function runAllTests() {
 
   if (failedTests === 0) {
     log("✅ All tests passed!");
-    log("Your NeuroDot backend is 100% API-free and works perfectly offline!");
+    log("The VisionX backend works without any API keys.");
     process.exit(0);
   } else {
     log("❌ Some tests failed.");

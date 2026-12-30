@@ -1,7 +1,9 @@
 /**
- * Braille Rule-Based Corrector (Tier 1)
- * 100% offline, deterministic, instant
- * No external dependencies
+ * Text clean-up that runs on this computer.
+ *
+ * Text from the photo reader already has the Braille rules applied, so only its
+ * spacing is tidied. If the input still contains Braille characters, they are
+ * translated first.
  */
 
 export class BrailleRuleCorrector {
@@ -26,6 +28,25 @@ export class BrailleRuleCorrector {
   private static NUMBER_INDICATOR = "⠼";
 
   static correct(rawText: string): string {
+    return /[\u2800-\u283f]/.test(rawText) ? this.translate(rawText) : this.tidy(rawText);
+  }
+
+  /** Tidies spaces and keeps line breaks. Never changes a letter or a digit. */
+  private static tidy(text: string): string {
+    return text
+      .split("\n")
+      .map((line) =>
+        line
+          .replace(/[ \t]{2,}/g, " ")
+          .replace(/ +([.,!?;:])(?=\s|$)/g, "$1")
+          .trim(),
+      )
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
+  private static translate(rawText: string): string {
     let text = rawText;
 
     // Convert Braille space cell \u2800 (⠀) to standard space immediately
@@ -215,23 +236,6 @@ export class BrailleRuleCorrector {
       "⠼": "",  // Number indicator (safe fallback)
     };
     return basicMap[brailleChar] !== undefined ? basicMap[brailleChar] : "?";
-  }
-
-  // Calculate confidence score
-  static getConfidence(
-    rawText: string,
-    correctedText: string
-  ): number {
-    // If no changes, high confidence
-    if (rawText === correctedText) return 0.95;
-
-    // Count how many rules matched
-    const matchCount = Object.keys(this.CONTRACTIONS).filter(
-      (contraction) => rawText.includes(contraction)
-    ).length;
-
-    // Confidence increases with matches
-    return Math.min(0.95, 0.7 + matchCount * 0.05);
   }
 }
 

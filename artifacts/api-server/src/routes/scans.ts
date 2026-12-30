@@ -11,8 +11,8 @@ import {
 const router: IRouter = Router();
 
 /* ═══════════════════════════════════════════════════════════════
-   Local In-Memory Telemetry Fallback
-   Ensures the app runs beautifully even when Supabase is unreachable
+   In-memory scan history
+   Used when no database is configured or it cannot be reached
    ═══════════════════════════════════════════════════════════════ */
 
 interface MemoryScan {

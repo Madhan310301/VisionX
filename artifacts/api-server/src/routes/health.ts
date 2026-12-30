@@ -1,18 +1,17 @@
 import { Router, type IRouter } from "express";
-import { HealthCheckResponse } from "@workspace/api-zod";
+import { isDatabaseConfigured } from "@workspace/db";
+import { hasGemini } from "../lib/gemini";
 
 const router: IRouter = Router();
 
 router.get(["/health", "/healthz"], (_req, res) => {
   res.json({
     status: "ok",
-    message: "NeuroDot Braille API - Zero API dependencies",
+    message: "VisionX API is running",
     features: {
-      cvProcessing: "✅ Local OpenCV",
-      ollama: "⚠️  Optional (enhanced corrections)",
-      tts: "✅ Local pyttsx3 or Web Speech API",
-      dictation: "✅ Web Speech API",
-      corrections: "✅ Rule-based (100% offline)",
+      reading: "Local image reader (Python and OpenCV)",
+      textCleanup: hasGemini ? "Gemini" : "Local rules only",
+      history: isDatabaseConfigured ? "Database" : "Memory (cleared on restart)",
     },
   });
 });

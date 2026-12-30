@@ -5,12 +5,11 @@ from typing import Optional
 import re
 import traceback
 
-# Import the core CV engine
 from braille_cv_engine import execute_braille_cv_pipeline
 
 app = FastAPI(
-    title="BrailleVision CV OCR Engine",
-    description="Deterministic OpenCV-based Braille segmentation and decoding service",
+    title="VisionX Braille reader",
+    description="Finds Braille dots in an image and turns them into text",
     version="1.0.0"
 )
 
@@ -20,23 +19,20 @@ class BrailleProcessRequest(BaseModel):
     scanMode: Optional[str] = "auto"
 
 @app.post("/api/cv/process")
-async def process_braille(payload: BrailleProcessRequest):
-    """
-    Cleans incoming base64 payload data, forwards it to the OpenCV segmentation engine,
-    and returns deterministic translation and coordinate maps.
-    """
+def process_braille(payload: BrailleProcessRequest):
+    """Reads the Braille in one image."""
     try:
         raw_b64 = payload.imageBase64
         
-        # Robustly strip base64 headers if present (e.g. data:image/png;base64,...)
+        # Remove a "data:image/png;base64," header if there is one
         if "," in raw_b64:
             parts = raw_b64.split(",", 1)
             raw_b64 = parts[1]
             
-        # Strip whitespaces, linebreaks or padding anomalies
+        # Remove any spaces or line breaks
         raw_b64 = re.sub(r"\s+", "", raw_b64)
         
-        # Execute the OpenCV-based OCR pipeline
+        # Read the page
         result = execute_braille_cv_pipeline(raw_b64, payload.scanMode)
         
         if "error" in result:
@@ -47,9 +43,9 @@ async def process_braille(payload: BrailleProcessRequest):
     except HTTPException as he:
         # Re-raise HTTP exceptions
         raise he
-    except Exception as e:
+    except Exception:
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Internal Server Error in CV Engine: {str(e)}")
+        raise HTTPException(status_code=500, detail="The Braille reader could not process this image.")
 
 if __name__ == "__main__":
     # Start the server on port 8000

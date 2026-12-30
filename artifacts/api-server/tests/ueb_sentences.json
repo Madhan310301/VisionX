@@ -1,0 +1,252 @@
+[
+ {
+  "text": "Hello world",
+  "grade1": "⠠⠓⠑⠇⠇⠕⠀⠺⠕⠗⠇⠙",
+  "grade2": "⠠⠓⠑⠇⠇⠕⠀⠸⠺"
+ },
+ {
+  "text": "The cat sat on the mat.",
+  "grade1": "⠠⠞⠓⠑⠀⠉⠁⠞⠀⠎⠁⠞⠀⠕⠝⠀⠞⠓⠑⠀⠍⠁⠞⠲",
+  "grade2": "⠠⠮⠀⠉⠁⠞⠀⠎⠁⠞⠀⠕⠝⠀⠮⠀⠍⠁⠞⠲"
+ },
+ {
+  "text": "Good morning, how are you today?",
+  "grade1": "⠠⠛⠕⠕⠙⠀⠍⠕⠗⠝⠊⠝⠛⠂⠀⠓⠕⠺⠀⠁⠗⠑⠀⠽⠕⠥⠀⠞⠕⠙⠁⠽⠦",
+  "grade2": "⠠⠛⠙⠀⠍⠕⠗⠝⠬⠂⠀⠓⠪⠀⠜⠑⠀⠽⠀⠞⠙⠦"
+ },
+ {
+  "text": "Braille is a system of touch reading and writing for blind people.",
+  "grade1": "⠠⠃⠗⠁⠊⠇⠇⠑⠀⠊⠎⠀⠁⠀⠎⠽⠎⠞⠑⠍⠀⠕⠋⠀⠞⠕⠥⠉⠓⠀⠗⠑⠁⠙⠊⠝⠛⠀⠁⠝⠙⠀⠺⠗⠊⠞⠊⠝⠛⠀⠋⠕⠗⠀⠃⠇⠊⠝⠙⠀⠏⠑⠕⠏⠇⠑⠲",
+  "grade2": "⠠⠃⠗⠇⠀⠊⠎⠀⠁⠀⠎⠽⠌⠑⠍⠀⠷⠀⠞⠳⠡⠀⠗⠂⠙⠬⠀⠯⠀⠺⠗⠊⠞⠬⠀⠿⠀⠃⠇⠀⠏⠲"
+ },
+ {
+  "text": "Each cell has six dots arranged in two columns and three rows.",
+  "grade1": "⠠⠑⠁⠉⠓⠀⠉⠑⠇⠇⠀⠓⠁⠎⠀⠎⠊⠭⠀⠙⠕⠞⠎⠀⠁⠗⠗⠁⠝⠛⠑⠙⠀⠊⠝⠀⠞⠺⠕⠀⠉⠕⠇⠥⠍⠝⠎⠀⠁⠝⠙⠀⠞⠓⠗⠑⠑⠀⠗⠕⠺⠎⠲",
+  "grade2": "⠠⠑⠁⠡⠀⠉⠑⠇⠇⠀⠓⠁⠎⠀⠎⠊⠭⠀⠙⠕⠞⠎⠀⠜⠗⠁⠝⠛⠫⠀⠔⠀⠞⠺⠕⠀⠉⠕⠇⠥⠍⠝⠎⠀⠯⠀⠹⠗⠑⠑⠀⠗⠪⠎⠲"
+ },
+ {
+  "text": "I have 25 books and 3 pens.",
+  "grade1": "⠠⠊⠀⠓⠁⠧⠑⠀⠼⠃⠑⠀⠃⠕⠕⠅⠎⠀⠁⠝⠙⠀⠼⠉⠀⠏⠑⠝⠎⠲",
+  "grade2": "⠠⠊⠀⠓⠀⠼⠃⠑⠀⠃⠕⠕⠅⠎⠀⠯⠀⠼⠉⠀⠏⠢⠎⠲"
+ },
+ {
+  "text": "It's a very good idea, isn't it?",
+  "grade1": "⠠⠊⠞⠄⠎⠀⠁⠀⠧⠑⠗⠽⠀⠛⠕⠕⠙⠀⠊⠙⠑⠁⠂⠀⠊⠎⠝⠄⠞⠀⠊⠞⠦",
+  "grade2": "⠠⠭⠄⠎⠀⠁⠀⠧⠀⠛⠙⠀⠊⠙⠑⠁⠂⠀⠊⠎⠝⠄⠞⠀⠭⠦"
+ },
+ {
+  "text": "The children were playing outside in the afternoon.",
+  "grade1": "⠠⠞⠓⠑⠀⠉⠓⠊⠇⠙⠗⠑⠝⠀⠺⠑⠗⠑⠀⠏⠇⠁⠽⠊⠝⠛⠀⠕⠥⠞⠎⠊⠙⠑⠀⠊⠝⠀⠞⠓⠑⠀⠁⠋⠞⠑⠗⠝⠕⠕⠝⠲",
+  "grade2": "⠠⠮⠀⠡⠝⠀⠶⠀⠏⠇⠁⠽⠬⠀⠳⠞⠎⠊⠙⠑⠀⠔⠀⠮⠀⠁⠋⠝⠲"
+ },
+ {
+  "text": "You should always believe in yourself.",
+  "grade1": "⠠⠽⠕⠥⠀⠎⠓⠕⠥⠇⠙⠀⠁⠇⠺⠁⠽⠎⠀⠃⠑⠇⠊⠑⠧⠑⠀⠊⠝⠀⠽⠕⠥⠗⠎⠑⠇⠋⠲",
+  "grade2": "⠠⠽⠀⠩⠙⠀⠁⠇⠺⠀⠆⠇⠊⠑⠧⠑⠀⠔⠀⠽⠗⠋⠲"
+ },
+ {
+  "text": "We cannot go there because the bridge is closed.",
+  "grade1": "⠠⠺⠑⠀⠉⠁⠝⠝⠕⠞⠀⠛⠕⠀⠞⠓⠑⠗⠑⠀⠃⠑⠉⠁⠥⠎⠑⠀⠞⠓⠑⠀⠃⠗⠊⠙⠛⠑⠀⠊⠎⠀⠉⠇⠕⠎⠑⠙⠲",
+  "grade2": "⠠⠺⠑⠀⠸⠉⠀⠛⠀⠐⠮⠀⠆⠉⠀⠮⠀⠃⠗⠊⠙⠛⠑⠀⠊⠎⠀⠉⠇⠕⠎⠫⠲"
+ },
+ {
+  "text": "She said, \"Where is my mother?\"",
+  "grade1": "⠠⠎⠓⠑⠀⠎⠁⠊⠙⠂⠀⠦⠠⠺⠓⠑⠗⠑⠀⠊⠎⠀⠍⠽⠀⠍⠕⠞⠓⠑⠗⠦⠴",
+  "grade2": "⠠⠩⠑⠀⠎⠙⠂⠀⠦⠠⠐⠱⠀⠊⠎⠀⠍⠽⠀⠐⠍⠦⠴"
+ },
+ {
+  "text": "NASA sent 12 people to the moon.",
+  "grade1": "⠠⠠⠝⠁⠎⠁⠀⠎⠑⠝⠞⠀⠼⠁⠃⠀⠏⠑⠕⠏⠇⠑⠀⠞⠕⠀⠞⠓⠑⠀⠍⠕⠕⠝⠲",
+  "grade2": "⠠⠠⠝⠁⠎⠁⠀⠎⠢⠞⠀⠼⠁⠃⠀⠏⠀⠞⠕⠀⠮⠀⠍⠕⠕⠝⠲"
+ },
+ {
+  "text": "My phone number is 9876543210.",
+  "grade1": "⠠⠍⠽⠀⠏⠓⠕⠝⠑⠀⠝⠥⠍⠃⠑⠗⠀⠊⠎⠀⠼⠊⠓⠛⠋⠑⠙⠉⠃⠁⠚⠲",
+  "grade2": "⠠⠍⠽⠀⠏⠓⠐⠕⠀⠝⠥⠍⠃⠻⠀⠊⠎⠀⠼⠊⠓⠛⠋⠑⠙⠉⠃⠁⠚⠲"
+ },
+ {
+  "text": "The price is 3.50 and the total is 1,250.",
+  "grade1": "⠠⠞⠓⠑⠀⠏⠗⠊⠉⠑⠀⠊⠎⠀⠼⠉⠲⠑⠚⠀⠁⠝⠙⠀⠞⠓⠑⠀⠞⠕⠞⠁⠇⠀⠊⠎⠀⠼⠁⠂⠃⠑⠚⠲",
+  "grade2": "⠠⠮⠀⠏⠗⠊⠉⠑⠀⠊⠎⠀⠼⠉⠲⠑⠚⠀⠯⠀⠮⠀⠞⠕⠞⠁⠇⠀⠊⠎⠀⠼⠁⠂⠃⠑⠚⠲"
+ },
+ {
+  "text": "Knowledge is more powerful than money.",
+  "grade1": "⠠⠅⠝⠕⠺⠇⠑⠙⠛⠑⠀⠊⠎⠀⠍⠕⠗⠑⠀⠏⠕⠺⠑⠗⠋⠥⠇⠀⠞⠓⠁⠝⠀⠍⠕⠝⠑⠽⠲",
+  "grade2": "⠠⠅⠀⠊⠎⠀⠍⠀⠏⠪⠻⠰⠇⠀⠹⠁⠝⠀⠍⠐⠕⠽⠲"
+ },
+ {
+  "text": "He was his own father's best friend.",
+  "grade1": "⠠⠓⠑⠀⠺⠁⠎⠀⠓⠊⠎⠀⠕⠺⠝⠀⠋⠁⠞⠓⠑⠗⠄⠎⠀⠃⠑⠎⠞⠀⠋⠗⠊⠑⠝⠙⠲",
+  "grade2": "⠠⠓⠑⠀⠴⠀⠦⠀⠪⠝⠀⠐⠋⠄⠎⠀⠃⠑⠌⠀⠋⠗⠲"
+ },
+ {
+  "text": "Enough people were in the room.",
+  "grade1": "⠠⠑⠝⠕⠥⠛⠓⠀⠏⠑⠕⠏⠇⠑⠀⠺⠑⠗⠑⠀⠊⠝⠀⠞⠓⠑⠀⠗⠕⠕⠍⠲",
+  "grade2": "⠠⠢⠀⠏⠀⠶⠀⠔⠀⠮⠀⠗⠕⠕⠍⠲"
+ },
+ {
+  "text": "This is the first question on the paper.",
+  "grade1": "⠠⠞⠓⠊⠎⠀⠊⠎⠀⠞⠓⠑⠀⠋⠊⠗⠎⠞⠀⠟⠥⠑⠎⠞⠊⠕⠝⠀⠕⠝⠀⠞⠓⠑⠀⠏⠁⠏⠑⠗⠲",
+  "grade2": "⠠⠹⠀⠊⠎⠀⠮⠀⠋⠌⠀⠐⠟⠀⠕⠝⠀⠮⠀⠏⠁⠏⠻⠲"
+ },
+ {
+  "text": "Under the table there was a little dog.",
+  "grade1": "⠠⠥⠝⠙⠑⠗⠀⠞⠓⠑⠀⠞⠁⠃⠇⠑⠀⠞⠓⠑⠗⠑⠀⠺⠁⠎⠀⠁⠀⠇⠊⠞⠞⠇⠑⠀⠙⠕⠛⠲",
+  "grade2": "⠠⠐⠥⠀⠮⠀⠞⠁⠃⠇⠑⠀⠐⠮⠀⠴⠀⠁⠀⠇⠇⠀⠙⠕⠛⠲"
+ },
+ {
+  "text": "Please receive this letter with great happiness.",
+  "grade1": "⠠⠏⠇⠑⠁⠎⠑⠀⠗⠑⠉⠑⠊⠧⠑⠀⠞⠓⠊⠎⠀⠇⠑⠞⠞⠑⠗⠀⠺⠊⠞⠓⠀⠛⠗⠑⠁⠞⠀⠓⠁⠏⠏⠊⠝⠑⠎⠎⠲",
+  "grade2": "⠠⠏⠇⠂⠎⠑⠀⠗⠉⠧⠀⠹⠀⠇⠗⠀⠾⠀⠛⠗⠞⠀⠓⠁⠏⠏⠊⠰⠎⠲"
+ },
+ {
+  "text": "Education gives every child the right to a future.",
+  "grade1": "⠠⠑⠙⠥⠉⠁⠞⠊⠕⠝⠀⠛⠊⠧⠑⠎⠀⠑⠧⠑⠗⠽⠀⠉⠓⠊⠇⠙⠀⠞⠓⠑⠀⠗⠊⠛⠓⠞⠀⠞⠕⠀⠁⠀⠋⠥⠞⠥⠗⠑⠲",
+  "grade2": "⠠⠫⠥⠉⠁⠰⠝⠀⠛⠊⠧⠑⠎⠀⠑⠀⠡⠀⠮⠀⠐⠗⠀⠞⠕⠀⠁⠀⠋⠥⠞⠥⠗⠑⠲"
+ },
+ {
+  "text": "Our government made an important statement.",
+  "grade1": "⠠⠕⠥⠗⠀⠛⠕⠧⠑⠗⠝⠍⠑⠝⠞⠀⠍⠁⠙⠑⠀⠁⠝⠀⠊⠍⠏⠕⠗⠞⠁⠝⠞⠀⠎⠞⠁⠞⠑⠍⠑⠝⠞⠲",
+  "grade2": "⠠⠳⠗⠀⠛⠕⠧⠻⠝⠰⠞⠀⠍⠁⠙⠑⠀⠁⠝⠀⠊⠍⠏⠕⠗⠞⠁⠝⠞⠀⠌⠁⠞⠑⠰⠞⠲"
+ },
+ {
+  "text": "The accident happened between the station and the school.",
+  "grade1": "⠠⠞⠓⠑⠀⠁⠉⠉⠊⠙⠑⠝⠞⠀⠓⠁⠏⠏⠑⠝⠑⠙⠀⠃⠑⠞⠺⠑⠑⠝⠀⠞⠓⠑⠀⠎⠞⠁⠞⠊⠕⠝⠀⠁⠝⠙⠀⠞⠓⠑⠀⠎⠉⠓⠕⠕⠇⠲",
+  "grade2": "⠠⠮⠀⠁⠒⠊⠙⠢⠞⠀⠓⠁⠏⠏⠢⠫⠀⠆⠞⠀⠮⠀⠌⠁⠰⠝⠀⠯⠀⠮⠀⠎⠡⠕⠕⠇⠲"
+ },
+ {
+  "text": "Do not touch the wire!",
+  "grade1": "⠠⠙⠕⠀⠝⠕⠞⠀⠞⠕⠥⠉⠓⠀⠞⠓⠑⠀⠺⠊⠗⠑⠖",
+  "grade2": "⠠⠙⠀⠝⠀⠞⠳⠡⠀⠮⠀⠺⠊⠗⠑⠖"
+ },
+ {
+  "text": "Turn left; then walk straight ahead.",
+  "grade1": "⠠⠞⠥⠗⠝⠀⠇⠑⠋⠞⠆⠀⠞⠓⠑⠝⠀⠺⠁⠇⠅⠀⠎⠞⠗⠁⠊⠛⠓⠞⠀⠁⠓⠑⠁⠙⠲",
+  "grade2": "⠠⠞⠥⠗⠝⠀⠇⠑⠋⠞⠆⠀⠮⠝⠀⠺⠁⠇⠅⠀⠌⠗⠁⠊⠣⠞⠀⠁⠓⠂⠙⠲"
+ },
+ {
+  "text": "Dr Kumar works in Chennai.",
+  "grade1": "⠠⠙⠗⠀⠠⠅⠥⠍⠁⠗⠀⠺⠕⠗⠅⠎⠀⠊⠝⠀⠠⠉⠓⠑⠝⠝⠁⠊⠲",
+  "grade2": "⠠⠙⠗⠀⠠⠅⠥⠍⠜⠀⠐⠺⠎⠀⠔⠀⠠⠡⠢⠝⠁⠊⠲"
+ },
+ {
+  "text": "The offer ends on Monday at 10:30.",
+  "grade1": "⠠⠞⠓⠑⠀⠕⠋⠋⠑⠗⠀⠑⠝⠙⠎⠀⠕⠝⠀⠠⠍⠕⠝⠙⠁⠽⠀⠁⠞⠀⠼⠁⠚⠒⠼⠉⠚⠲",
+  "grade2": "⠠⠮⠀⠷⠋⠻⠀⠢⠙⠎⠀⠕⠝⠀⠠⠍⠕⠝⠐⠙⠀⠁⠞⠀⠼⠁⠚⠒⠼⠉⠚⠲"
+ },
+ {
+  "text": "Chapter 7 (page 42)",
+  "grade1": "⠠⠉⠓⠁⠏⠞⠑⠗⠀⠼⠛⠀⠐⠣⠏⠁⠛⠑⠀⠼⠙⠃⠐⠜",
+  "grade2": "⠠⠡⠁⠏⠞⠻⠀⠼⠛⠀⠐⠣⠏⠁⠛⠑⠀⠼⠙⠃⠐⠜"
+ },
+ {
+  "text": "Those words belong to the whole world.",
+  "grade1": "⠠⠞⠓⠕⠎⠑⠀⠺⠕⠗⠙⠎⠀⠃⠑⠇⠕⠝⠛⠀⠞⠕⠀⠞⠓⠑⠀⠺⠓⠕⠇⠑⠀⠺⠕⠗⠇⠙⠲",
+  "grade2": "⠠⠘⠹⠀⠘⠺⠎⠀⠆⠇⠰⠛⠀⠞⠕⠀⠮⠀⠱⠕⠇⠑⠀⠸⠺⠲"
+ },
+ {
+  "text": "I can see the sea from here.",
+  "grade1": "⠠⠊⠀⠉⠁⠝⠀⠎⠑⠑⠀⠞⠓⠑⠀⠎⠑⠁⠀⠋⠗⠕⠍⠀⠓⠑⠗⠑⠲",
+  "grade2": "⠠⠊⠀⠉⠀⠎⠑⠑⠀⠮⠀⠎⠑⠁⠀⠋⠀⠐⠓⠲"
+ },
+ {
+  "text": "Computer science students learn many things.",
+  "grade1": "⠠⠉⠕⠍⠏⠥⠞⠑⠗⠀⠎⠉⠊⠑⠝⠉⠑⠀⠎⠞⠥⠙⠑⠝⠞⠎⠀⠇⠑⠁⠗⠝⠀⠍⠁⠝⠽⠀⠞⠓⠊⠝⠛⠎⠲",
+  "grade2": "⠠⠉⠕⠍⠏⠥⠞⠻⠀⠎⠉⠊⠰⠑⠀⠌⠥⠙⠢⠞⠎⠀⠇⠑⠜⠝⠀⠸⠍⠀⠹⠬⠎⠲"
+ },
+ {
+  "text": "Take one tablet after food.",
+  "grade1": "⠠⠞⠁⠅⠑⠀⠕⠝⠑⠀⠞⠁⠃⠇⠑⠞⠀⠁⠋⠞⠑⠗⠀⠋⠕⠕⠙⠲",
+  "grade2": "⠠⠞⠁⠅⠑⠀⠐⠕⠀⠞⠁⠃⠇⠑⠞⠀⠁⠋⠀⠋⠕⠕⠙⠲"
+ },
+ {
+  "text": "Exit",
+  "grade1": "⠠⠑⠭⠊⠞",
+  "grade2": "⠠⠑⠭⠊⠞"
+ },
+ {
+  "text": "Push",
+  "grade1": "⠠⠏⠥⠎⠓",
+  "grade2": "⠠⠏⠥⠩"
+ },
+ {
+  "text": "Lift to 2nd floor",
+  "grade1": "⠠⠇⠊⠋⠞⠀⠞⠕⠀⠼⠃⠝⠙⠀⠋⠇⠕⠕⠗",
+  "grade2": "⠠⠇⠊⠋⠞⠀⠞⠕⠀⠼⠃⠝⠙⠀⠋⠇⠕⠕⠗"
+ },
+ {
+  "text": "Conference room 4B",
+  "grade1": "⠠⠉⠕⠝⠋⠑⠗⠑⠝⠉⠑⠀⠗⠕⠕⠍⠀⠼⠙⠠⠃",
+  "grade2": "⠠⠒⠋⠻⠰⠑⠀⠗⠕⠕⠍⠀⠼⠙⠠⠃"
+ },
+ {
+  "text": "Danger: high voltage",
+  "grade1": "⠠⠙⠁⠝⠛⠑⠗⠒⠀⠓⠊⠛⠓⠀⠧⠕⠇⠞⠁⠛⠑",
+  "grade2": "⠠⠙⠁⠝⠛⠻⠒⠀⠓⠊⠣⠀⠧⠕⠇⠞⠁⠛⠑"
+ },
+ {
+  "text": "Toilets for women",
+  "grade1": "⠠⠞⠕⠊⠇⠑⠞⠎⠀⠋⠕⠗⠀⠺⠕⠍⠑⠝",
+  "grade2": "⠠⠞⠕⠊⠇⠑⠞⠎⠀⠿⠀⠺⠕⠍⠢"
+ },
+ {
+  "text": "Emergency exit only",
+  "grade1": "⠠⠑⠍⠑⠗⠛⠑⠝⠉⠽⠀⠑⠭⠊⠞⠀⠕⠝⠇⠽",
+  "grade2": "⠠⠑⠍⠻⠛⠢⠉⠽⠀⠑⠭⠊⠞⠀⠕⠝⠇⠽"
+ },
+ {
+  "text": "Ladies and gentlemen, welcome aboard.",
+  "grade1": "⠠⠇⠁⠙⠊⠑⠎⠀⠁⠝⠙⠀⠛⠑⠝⠞⠇⠑⠍⠑⠝⠂⠀⠺⠑⠇⠉⠕⠍⠑⠀⠁⠃⠕⠁⠗⠙⠲",
+  "grade2": "⠠⠇⠁⠙⠊⠑⠎⠀⠯⠀⠛⠢⠞⠇⠑⠍⠢⠂⠀⠺⠑⠇⠉⠕⠍⠑⠀⠁⠃⠕⠜⠙⠲"
+ },
+ {
+  "text": "It was discovered that the distance was long.",
+  "grade1": "⠠⠊⠞⠀⠺⠁⠎⠀⠙⠊⠎⠉⠕⠧⠑⠗⠑⠙⠀⠞⠓⠁⠞⠀⠞⠓⠑⠀⠙⠊⠎⠞⠁⠝⠉⠑⠀⠺⠁⠎⠀⠇⠕⠝⠛⠲",
+  "grade2": "⠠⠭⠀⠴⠀⠲⠉⠕⠧⠻⠫⠀⠞⠀⠮⠀⠲⠞⠨⠑⠀⠴⠀⠇⠰⠛⠲"
+ },
+ {
+  "text": "The bigger rabbit began to run quickly.",
+  "grade1": "⠠⠞⠓⠑⠀⠃⠊⠛⠛⠑⠗⠀⠗⠁⠃⠃⠊⠞⠀⠃⠑⠛⠁⠝⠀⠞⠕⠀⠗⠥⠝⠀⠟⠥⠊⠉⠅⠇⠽⠲",
+  "grade2": "⠠⠮⠀⠃⠊⠶⠻⠀⠗⠁⠆⠊⠞⠀⠆⠛⠁⠝⠀⠞⠕⠀⠗⠥⠝⠀⠟⠅⠇⠽⠲"
+ },
+ {
+  "text": "An egg and some coffee, please.",
+  "grade1": "⠠⠁⠝⠀⠑⠛⠛⠀⠁⠝⠙⠀⠎⠕⠍⠑⠀⠉⠕⠋⠋⠑⠑⠂⠀⠏⠇⠑⠁⠎⠑⠲",
+  "grade2": "⠠⠁⠝⠀⠑⠛⠛⠀⠯⠀⠐⠎⠀⠉⠷⠋⠑⠑⠂⠀⠏⠇⠂⠎⠑⠲"
+ },
+ {
+  "text": "According to him, almost everything was ready.",
+  "grade1": "⠠⠁⠉⠉⠕⠗⠙⠊⠝⠛⠀⠞⠕⠀⠓⠊⠍⠂⠀⠁⠇⠍⠕⠎⠞⠀⠑⠧⠑⠗⠽⠞⠓⠊⠝⠛⠀⠺⠁⠎⠀⠗⠑⠁⠙⠽⠲",
+  "grade2": "⠠⠁⠉⠀⠞⠕⠀⠓⠍⠂⠀⠁⠇⠍⠀⠐⠑⠽⠹⠬⠀⠴⠀⠗⠂⠙⠽⠲"
+ },
+ {
+  "text": "We ourselves must decide together tonight.",
+  "grade1": "⠠⠺⠑⠀⠕⠥⠗⠎⠑⠇⠧⠑⠎⠀⠍⠥⠎⠞⠀⠙⠑⠉⠊⠙⠑⠀⠞⠕⠛⠑⠞⠓⠑⠗⠀⠞⠕⠝⠊⠛⠓⠞⠲",
+  "grade2": "⠠⠺⠑⠀⠳⠗⠧⠎⠀⠍⠌⠀⠙⠑⠉⠊⠙⠑⠀⠞⠛⠗⠀⠞⠝⠲"
+ },
+ {
+  "text": "Safety helmets must be worn beyond this point.",
+  "grade1": "⠠⠎⠁⠋⠑⠞⠽⠀⠓⠑⠇⠍⠑⠞⠎⠀⠍⠥⠎⠞⠀⠃⠑⠀⠺⠕⠗⠝⠀⠃⠑⠽⠕⠝⠙⠀⠞⠓⠊⠎⠀⠏⠕⠊⠝⠞⠲",
+  "grade2": "⠠⠎⠁⠋⠑⠞⠽⠀⠓⠑⠇⠍⠑⠞⠎⠀⠍⠌⠀⠆⠀⠺⠕⠗⠝⠀⠆⠽⠀⠹⠀⠏⠕⠔⠞⠲"
+ },
+ {
+  "text": "Mix flour, butter and sugar until smooth.",
+  "grade1": "⠠⠍⠊⠭⠀⠋⠇⠕⠥⠗⠂⠀⠃⠥⠞⠞⠑⠗⠀⠁⠝⠙⠀⠎⠥⠛⠁⠗⠀⠥⠝⠞⠊⠇⠀⠎⠍⠕⠕⠞⠓⠲",
+  "grade2": "⠠⠍⠊⠭⠀⠋⠇⠳⠗⠂⠀⠃⠥⠞⠞⠻⠀⠯⠀⠎⠥⠛⠜⠀⠥⠝⠞⠊⠇⠀⠎⠍⠕⠕⠹⠲"
+ },
+ {
+  "text": "Water boils at 100 degrees.",
+  "grade1": "⠠⠺⠁⠞⠑⠗⠀⠃⠕⠊⠇⠎⠀⠁⠞⠀⠼⠁⠚⠚⠀⠙⠑⠛⠗⠑⠑⠎⠲",
+  "grade2": "⠠⠺⠁⠞⠻⠀⠃⠕⠊⠇⠎⠀⠁⠞⠀⠼⠁⠚⠚⠀⠙⠑⠛⠗⠑⠑⠎⠲"
+ },
+ {
+  "text": "To be or not to be, that is the question.",
+  "grade1": "⠠⠞⠕⠀⠃⠑⠀⠕⠗⠀⠝⠕⠞⠀⠞⠕⠀⠃⠑⠂⠀⠞⠓⠁⠞⠀⠊⠎⠀⠞⠓⠑⠀⠟⠥⠑⠎⠞⠊⠕⠝⠲",
+  "grade2": "⠠⠞⠕⠀⠆⠀⠕⠗⠀⠝⠀⠞⠕⠀⠃⠑⠂⠀⠞⠀⠊⠎⠀⠮⠀⠐⠟⠲"
+ },
+ {
+  "text": "Self-help groups meet on Friday.",
+  "grade1": "⠠⠎⠑⠇⠋⠤⠓⠑⠇⠏⠀⠛⠗⠕⠥⠏⠎⠀⠍⠑⠑⠞⠀⠕⠝⠀⠠⠋⠗⠊⠙⠁⠽⠲",
+  "grade2": "⠠⠎⠑⠇⠋⠤⠓⠑⠇⠏⠀⠛⠗⠳⠏⠎⠀⠍⠑⠑⠞⠀⠕⠝⠀⠠⠋⠗⠊⠐⠙⠲"
+ }
+]
