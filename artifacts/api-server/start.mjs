@@ -27,7 +27,7 @@ function stop(code) {
   process.exitCode = code;
 }
 children[1].on("error", () => {
-  console.error("Python was not found. Follow step 2 in the README to create the .venv folder.");
+  console.error("Python was not found. Create the .venv folder and install the Python packages first.");
   stop(1);
 });
 for (const child of children) child.on("exit", (code) => stop(code ?? 0));
